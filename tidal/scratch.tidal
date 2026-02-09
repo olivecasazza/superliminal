@@ -1,0 +1,48 @@
+-- 🌊 TidalCycles Scratch Pad
+-- Evaluate a line:  Shift+Enter
+-- Evaluate a block: Ctrl+Enter (blocks are separated by blank lines)
+-- Hush (stop all):  Ctrl+Alt+H
+
+-- === Basic Beat ===
+
+d1 $ sound "bd sd:1 hh sd:3"
+
+-- === Layer Some Patterns ===
+
+d1 $ sound "bd bd ~ bd"
+  # gain 1.1
+
+d2 $ sound "~ sd:3 ~ sd:1"
+  # room 0.4
+  # sz 0.6
+
+d3 $ fast 2 $ sound "hh*4"
+  # gain (range 0.5 0.9 sine)
+  # pan rand
+
+-- === Fun Transformations ===
+
+-- Reverse every 4th cycle
+d1 $ every 4 (rev) $ sound "bd sd hh cp"
+
+-- Speed up every 3rd cycle
+d1 $ every 3 (fast 2) $ sound "bd sd hh cp"
+
+-- Stereo magic — reverse on right channel only
+d1 $ jux (rev) $ sound "bd sd hh cp"
+
+-- === Melodic Patterns ===
+
+d4 $ slow 2 $ note "0 3 5 7 10 7 5 3"
+  # sound "superpiano"
+  # sustain 0.5
+  # room 0.5
+
+-- === Chop & Glitch ===
+
+d1 $ chop 8 $ sound "bd sd:3"
+  # speed "[1 1.5 2 0.5]/4"
+
+-- === Stop ===
+
+hush

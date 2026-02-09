@@ -1,0 +1,3 @@
+[submodule "sardine"]
+	path = sardine
+	url = https://github.com/Bubobubobubobubo/sardine.git

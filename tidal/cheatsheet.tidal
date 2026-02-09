@@ -1,0 +1,91 @@
+-- 🌊 TidalCycles Cheat Sheet
+--
+-- ┌─────────────────────────────────────────────┐
+-- │  VS Code Hotkeys (TidalCycles extension)    │
+-- ├─────────────────────────────────────────────┤
+-- │  Shift+Enter      Evaluate current line     │
+-- │  Ctrl+Enter       Evaluate block            │
+-- │  Ctrl+Alt+H       Hush (stop all)           │
+-- └─────────────────────────────────────────────┘
+--
+-- ┌─────────────────────────────────────────────┐
+-- │  Patterns                                   │
+-- ├─────────────────────────────────────────────┤
+-- │  "bd sd hh cp"    sequence (fills 1 cycle)  │
+-- │  "bd*4"           repeat 4x                 │
+-- │  "bd ~"           rest with ~               │
+-- │  "[bd sd] hh"     subdivide with [ ]        │
+-- │  "bd sd:3"        sample variant :N         │
+-- │  "<bd sd>"        alternate per cycle       │
+-- │  "bd? sd"         ? = 50% chance            │
+-- └─────────────────────────────────────────────┘
+--
+-- ┌─────────────────────────────────────────────┐
+-- │  Connections                                │
+-- ├─────────────────────────────────────────────┤
+-- │  d1-d12           orbits (tracks)           │
+-- │  silence          stop an orbit             │
+-- │  hush             stop everything           │
+-- │  solo 1           solo orbit 1              │
+-- │  unsolo 1         unsolo orbit 1            │
+-- └─────────────────────────────────────────────┘
+--
+-- ┌─────────────────────────────────────────────┐
+-- │  Effects (chain with #)                     │
+-- ├─────────────────────────────────────────────┤
+-- │  # gain 0.8       volume (0-1)              │
+-- │  # speed 2        playback speed            │
+-- │  # pan 0.5        stereo (0=L, 1=R)         │
+-- │  # room 0.5       reverb amount             │
+-- │  # sz 0.8         reverb size               │
+-- │  # delay 0.5      delay amount              │
+-- │  # lpf 1000       low-pass filter           │
+-- │  # hpf 500        high-pass filter          │
+-- │  # crush 4        bit crush                 │
+-- │  # vowel "a e i"  vowel filter              │
+-- └─────────────────────────────────────────────┘
+--
+-- ┌─────────────────────────────────────────────┐
+-- │  Transformations                            │
+-- ├─────────────────────────────────────────────┤
+-- │  rev              reverse pattern           │
+-- │  fast N           speed up N times          │
+-- │  slow N           slow down N times         │
+-- │  every N f        apply f every N cycles    │
+-- │  jux f            f on right channel only   │
+-- │  chop N           granular slice N pieces   │
+-- │  striate N        interlace N slices        │
+-- │  scramble N       randomize N chunks        │
+-- │  degrade          randomly drop events      │
+-- │  sometimes f      apply f ~50% of time      │
+-- │  struct "t f t f" rhythmic mask             │
+-- └─────────────────────────────────────────────┘
+--
+-- ┌─────────────────────────────────────────────┐
+-- │  Continuous Patterns (for effects)          │
+-- ├─────────────────────────────────────────────┤
+-- │  sine             smooth wave 0-1           │
+-- │  saw              ramp 0-1                  │
+-- │  tri              triangle 0-1              │
+-- │  rand             random 0-1                │
+-- │  irand N          random integer 0 to N-1   │
+-- │  range lo hi pat  rescale pattern           │
+-- └─────────────────────────────────────────────┘
+--
+-- ┌─────────────────────────────────────────────┐
+-- │  Common Sounds                              │
+-- ├─────────────────────────────────────────────┤
+-- │  bd  kick        sd  snare      hh  hihat   │
+-- │  cp  clap        cb  cowbell    cr  crash    │
+-- │  arpy melody     superpiano     supersaw     │
+-- │  bass            tabla          feel          │
+-- │  Use :N for variants (e.g. sd:3)            │
+-- └─────────────────────────────────────────────┘
+--
+-- ┌─────────────────────────────────────────────┐
+-- │  do blocks (atomic updates)                 │
+-- ├─────────────────────────────────────────────┤
+-- │  do                                         │
+-- │    d1 $ sound "bd sd"                       │
+-- │    d2 $ sound "hh*4"                        │
+-- └─────────────────────────────────────────────┘

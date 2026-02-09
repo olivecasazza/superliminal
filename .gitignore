@@ -1,0 +1,13 @@
+# Nix
+result
+result-*
+.direnv/
+
+# Python venvs
+.venvs/
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
