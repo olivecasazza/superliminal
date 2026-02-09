@@ -1,55 +1,69 @@
-# Strudel + Sardine + TidalCycles + Hydra (Nix)
+# superliminal
 
-Reproducible macOS (ARM64) environment for live coding audio/visuals.
+Nix-managed live coding environment. macOS ARM64.
 
-## Usage
+## Shells
 
 ```bash
-# Enter dev shell
-nix develop .#<shell_name>
+nix develop .#<name>
 ```
 
-### Environments
+| Name | Stack | Auto-starts |
+|:--|:--|:--|
+| `strudel` | Node 22, pnpm | — |
+| `sardine` | pyenv → Python 3.11 | pyenv install |
+| `tidal` | GHC 9.10, Tidal 1.10, Pulsar | sclang → SuperDirt → ghci |
+| `hydra` | Node 22, npm | clone + npm install |
 
-| Shell | Description | Included Tools |
-| :--- | :--- | :--- |
-| `strudel` | JS/TS patterns | Node.js 22, pnpm, Chromium |
-| `sardine` | Python patterns | Python 3.11, SuperCollider, SuperDirt |
-| `tidal` | Haskell patterns | GHC 9.10, Tidal, `pulsar` (Editor) |
-| `hydra` | Visual synth | Node.js 22, `hydra-synth`, `mpv` |
+Default shell: `strudel`. Activate with `direnv allow`.
 
-> **Note**: `direnv allow` auto-activates the `strudel` shell by default.
+## Tidal
 
-## Components
+Shell auto-boots SuperDirt (port 57120) and drops into ghci.
 
-- **SuperCollider**: Shared audio backend (standard `sc3-plugins` + `SuperDirt`).
-- **Pulsar**: Custom ARM64 build (patched for `bsdtar`/`libarchive` compatibility).
-- **Submodules**:
-  - `strudel/`: [uzu/strudel](https://codeberg.org/uzu/strudel)
-  - `sardine/`: [Bubobubobubobubo/sardine](https://github.com/Bubobubobubobubo/sardine)
+```
+pulsar .          # open editor (tidalcycles package pre-installed)
+d1 $ s "bd hh"    # in ghci or .tidal file
+hush              # silence
+```
+
+12 orbits available (d1–d12).
+
+## Hydra
+
+Shell drops into `hydra/` directory.
+
+```
+npm run dev       # vite → localhost:5173
+```
+
+## Sardine
+
+Shell installs Python 3.11 via pyenv on first entry.
+
+```
+cd sardine && pip install -e .
+sardine
+```
 
 ## Structure
 
 ```
-.
-├── flake.nix            # Entry point (inputs/outputs)
+├── flake.nix
 ├── nix/
-│   ├── shared/          # Shared pkgs (SC, Pulsar)
-│   ├── strudel/         # Node.js env
-│   ├── sardine/         # Python env
-│   ├── tidal/           # Haskell env
-│   └── hydra/           # Visuals env
-└── (submodules)         # Vendor code
+│   ├── shared/            # SuperCollider, Pulsar (pinned nixpkgs)
+│   ├── strudel/
+│   ├── sardine/
+│   ├── tidal/             # boot-superdirt.scd, install-superdirt.scd
+│   └── hydra/
+├── tidal/                 # scratch files
+├── strudel/               # submodule
+├── sardine/               # submodule
+└── hydra/                 # submodule
 ```
 
-## Quick Start (Tidal)
+## Notes
 
-1. `nix develop .#tidal`
-2. `sclang` (boots SuperDirt on 57120)
-3. `pulsar .` (edit `.tidal` files)
-
-## Quick Start (Hydra)
-
-1. `nix develop .#hydra`
-2. `npm install` (first time)
-3. `npm run dev` → localhost:5173
+- Pulsar built from zip via `bsdtar` (libarchive). Uses internally pinned nixpkgs (`ae67888`).
+- SuperCollider fetched as macOS binary from GitHub releases.
+- `sc3-plugins` not included — cosmetic warnings are expected.
