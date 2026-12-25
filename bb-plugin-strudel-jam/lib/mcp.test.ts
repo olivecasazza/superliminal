@@ -9,6 +9,7 @@ function connect() {
   const handle = createMcpHandler(
     createTools({
       load: async () => state,
+      listen: async () => ({ ok: false, message: "no panel" }),
       macros: async () => ({}),
       setMacro: async (name, value) => ({ [name]: value }),
       change: async (step) => {

@@ -26,8 +26,11 @@ tools.
 - `lib/session.ts` holds the tracks, version tree and pending proposal.
 - `lib/tools.ts` defines the `strudel_*` tools once. `server.ts` registers them as
   native BB tools and serves the same list over MCP (`lib/mcp.ts`).
-- `lib/player.ts` plays audio, one player per window. It swaps patterns at the
-  cycle boundary and keeps the old one when new code fails.
+- `lib/player.ts` plays audio, one player per window. It joins the old and new
+  pattern exactly at a cycle boundary and keeps the old one when new code fails.
+- `lib/audio.ts` measures recorded output for `strudel_listen`: loudness, clipping,
+  frequency balance and rhythm. Only Strudel's own output is recorded, never the
+  microphone, and only the measurements leave the window.
 
 Any MCP client on this machine can join the session at
 `http://127.0.0.1:38886/api/v1/plugins/strudel-jam/http/mcp`.

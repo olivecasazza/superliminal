@@ -7,6 +7,7 @@ function harness(code = 'setcps(0.5)\ndrums: s("bd*4")\nbass: note("c2 e2")') {
   let macros: Macros = {};
   const tools = createTools({
     load: async () => state,
+    listen: async () => ({ ok: false, message: "unexpected listen" }),
     macros: async () => macros,
     setMacro: async (name, value) => (macros = { ...macros, [name]: value }),
     change: async (step) => {
@@ -88,6 +89,12 @@ describe("hearing tools", () => {
     const out = await harness().call("strudel_query", { code: '$: s("bd*5000")', to: 1 });
     expect(text(out).length).toBeLessThanOrEqual(8_100);
   });
+});
+
+it("listen asks for audio instead of waiting when nothing plays", async () => {
+  const out = await harness().call("strudel_listen");
+  expect(isError(out)).toBe(true);
+  expect(text(out)).toContain("Start audio");
 });
 
 describe("macros", () => {

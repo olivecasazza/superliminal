@@ -3,9 +3,10 @@
 // this side validates code headlessly and tells the panel which version to play.
 import { defineRpcContract, type BbPluginApi } from "@get-bb/plugin-sdk";
 import { z } from "zod";
+import type { AudioFeatures } from "./lib/audio";
 import { stopEngine } from "./lib/engine";
 import { createMcpHandler } from "./lib/mcp";
-import type { PlayerTarget } from "./lib/player";
+import type { Heard, PlayerTarget } from "./lib/player";
 import {
   accept,
   applyHuman,
@@ -18,7 +19,7 @@ import {
   type Outcome,
   type SessionState,
 } from "./lib/session";
-import { createTools, macroSchema, type Macros, type Playback } from "./lib/tools";
+import { createTools, macroSchema, type Listened, type Macros, type Playback } from "./lib/tools";
 
 const STARTER = 'setcps(0.5)\ndrums: s("bd*4")';
 const SESSION_KEY = "session";
@@ -27,6 +28,8 @@ const MACROS_KEY = "macros";
 const MAX_SESSION_BYTES = 240_000;
 /** A player reports every second; silence this long means its window is gone. */
 const PLAYER_TIMEOUT_MS = 10_000;
+/** The longest capture (20 s) plus a cycle of waiting and the polling delay. */
+const LISTEN_TIMEOUT_MS = 40_000;
 
 /** Realtime channel; the payload is the new head version id. Panels refetch on it. */
 export const SESSION_CHANGED = "session-changed";
@@ -35,6 +38,23 @@ const keySchema = z.object({ tonic: z.string(), mode: z.enum(["major", "minor"])
 const violationSchema = z.object({ start: z.number(), pitchClass: z.string(), note: z.unknown() });
 
 const playbackSchema = z.object({ version: z.string().nullable(), playing: z.boolean(), error: z.string().nullable() });
+
+const percent = z.number().min(0).max(100);
+const featuresSchema: z.ZodType<AudioFeatures> = z.object({
+  seconds: z.number(),
+  loudnessLufs: z.number().nullable(),
+  peakDb: z.number(),
+  clippedSamples: z.number(),
+  crestDb: z.number(),
+  bands: z.object({ sub: percent, bass: percent, lowMid: percent, mid: percent, presence: percent, air: percent }),
+  centroidHz: z.number(),
+  width: z.number(),
+  steps: z.array(z.number()).length(16),
+});
+const heardSchema: z.ZodType<Heard> = z.discriminatedUnion("ok", [
+  z.object({ id: z.string(), ok: z.literal(true), version: z.string(), features: featuresSchema }),
+  z.object({ id: z.string(), ok: z.literal(false), message: z.string().max(500) }),
+]);
 
 const sessionViewSchema = z.object({
   head: z.string(),
@@ -165,6 +185,32 @@ export default async function plugin(bb: BbPluginApi) {
     macro_set: ({ name, value }) => setMacro(name, value),
   });
 
+  let listener: { id: string; cycles: number; settle: (heard: Listened) => void } | null = null;
+  let listenCount = 0;
+
+  async function listen(cycles: number): Promise<Listened> {
+    if (listener !== null) return { ok: false, message: "Already listening; wait for that result" };
+    const { promise, resolve } = Promise.withResolvers<Listened>();
+    const timer = setTimeout(
+      () => resolve({ ok: false, message: "The panel did not answer; its window may be closed" }),
+      LISTEN_TIMEOUT_MS,
+    );
+    listener = { id: `l${++listenCount}`, cycles, settle: resolve };
+    try {
+      return await promise;
+    } finally {
+      clearTimeout(timer);
+      listener = null;
+    }
+  }
+
+  bb.http.route("POST", "/heard", async (c) => {
+    const heard = heardSchema.safeParse(await c.req.json().catch(() => null));
+    if (!heard.success) return c.json({ error: "Invalid capture" }, 400);
+    if (heard.data.id === listener?.id) listener.settle(heard.data);
+    return c.json({});
+  });
+
   bb.http.route("POST", "/player", async (c) => {
     const report = playbackSchema.safeParse(await c.req.json().catch(() => null));
     if (!report.success) return c.json({ error: "Invalid playback report" }, 400);
@@ -174,11 +220,16 @@ export default async function plugin(bb: BbPluginApi) {
     if (JSON.stringify(reported) !== before) bb.realtime.publish(SESSION_CHANGED, reported.version);
     const state = await load();
     const source = state.pending?.auditioning ? state.pending : headVersion(state);
-    const target: PlayerTarget = { version: source.id, code: source.code, macros: await macros() };
+    const target: PlayerTarget = {
+      version: source.id,
+      code: source.code,
+      macros: await macros(),
+      listen: listener === null ? null : { id: listener.id, cycles: listener.cycles },
+    };
     return c.json(target);
   });
 
-  const tools = createTools({ load, change, macros, setMacro, playback });
+  const tools = createTools({ load, change, macros, setMacro, playback, listen });
   for (const tool of tools) bb.agents.registerTool(tool);
 
   const answer = createMcpHandler(tools, "0.1.0");

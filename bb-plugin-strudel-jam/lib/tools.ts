@@ -1,6 +1,7 @@
 // Agent tool definitions, independent of transport: server.ts registers them as
 // native bb tools, and the same list can back an MCP adapter.
 import { z } from "zod";
+import type { AudioFeatures } from "./audio";
 import { analyze, lint, query, type EngineError, type KeyLock } from "./engine";
 import {
   accept,
@@ -16,6 +17,7 @@ import {
 
 const MAX_TEXT_CHARS = 8_000;
 const MAX_CYCLES = 16;
+const MAX_LISTEN_CYCLES = 8;
 
 export interface Playback {
   /** Version the panel last reported evaluating, or null before the first report. */
@@ -30,7 +32,11 @@ export const macroSchema = z.object({
 });
 export type Macros = Record<string, number>;
 
+export type Listened = { ok: true; version: string; features: AudioFeatures } | { ok: false; message: string };
+
 export interface ToolDeps {
+  /** Record whole cycles of the panel's output and analyze them. */
+  listen(cycles: number): Promise<Listened>;
   macros(): Promise<Macros>;
   setMacro(name: string, value: number): Promise<Macros>;
   load(): Promise<SessionState>;
@@ -182,6 +188,17 @@ export function createTools(deps: ToolDeps): ToolDefinition[] {
         const macros = await deps.setMacro(name, value);
         const used = headVersion(await deps.load()).code.includes(`macro('${name}')`);
         return json({ macros, usedByHead: used });
+      },
+    }),
+    tool({
+      name: "strudel_listen",
+      description:
+        "Record what the panel is playing now (the head, or the proposal being auditioned) for whole cycles and measure the actual sound: loudness (LUFS), peak, clipping, crest, energy share per frequency band, brightness, stereo width, and level per 1/16 of the cycle. Takes about as long as the music it records.",
+      parameters: z.object({ cycles: z.number().int().min(1).max(MAX_LISTEN_CYCLES).default(2) }),
+      async execute({ cycles }) {
+        if (!deps.playback().playing) return failed("Audio is off; ask the user to press Start audio in Strudel Jam");
+        const heard = await deps.listen(cycles);
+        return heard.ok ? json({ version: heard.version, ...heard.features }) : failed(heard.message);
       },
     }),
     tool({

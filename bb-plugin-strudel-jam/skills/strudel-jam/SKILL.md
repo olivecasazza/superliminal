@@ -29,6 +29,23 @@ The user hears the music in the Strudel Jam panel. You edit it only through the
 density, sounds and estimated key, and `strudel_lint` checks the locked key
 (`strudel_set_key`). Use them to check an idea before proposing it.
 
+## Hearing the actual sound
+
+`strudel_listen` records what the panel plays and measures it. Use it when the
+question is about sound rather than notes: muddy, harsh, too quiet, no punch. To
+judge a proposal, listen to the head, turn audition on, listen again, and compare;
+the result names the `version` it heard.
+
+- `clippedSamples` above 0 is distortion: lower `.gain()`.
+- `bands` are percent of energy. Bass-heavy music is normal; a large `lowMid`
+  share often sounds muddy, and almost nothing in `presence` and `air` sounds dull.
+- `crestDb` low means dense or squashed, high means sparse or punchy.
+- `steps` is the level of each 1/16 of the cycle in dB. A step that should have a
+  hit but is quiet means a missing sample or a masked sound.
+
+These are measurements, not taste. Say what you measured and what you would
+change, and let the user decide.
+
 ## Macros
 
 `macro('dark')` in code is a live 0-1 knob, for example
