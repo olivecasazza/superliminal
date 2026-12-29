@@ -25,6 +25,13 @@ in
     pulsarMac
   ];
 
+  # Local OpenAI-compatible endpoint for the agent-chat shells; each shell's
+  # own environment variables override it.
+  llm = {
+    url = "http://127.0.0.1:8100/v1";
+    model = "qwen4-35b-a3b";
+  };
+
   # Shared shell hook fragments
   shellHook = ''
     echo ""

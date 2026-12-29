@@ -1,0 +1,62 @@
+# nix/compose/default.nix
+# Stacks process-compose layers into one command and its dev shell.
+# Layer contract: AGENTS.md.
+{
+  pkgs,
+  shared,
+  rust,
+  process-compose-flake,
+}:
+
+let
+  inherit (pkgs) lib;
+  pc = import process-compose-flake.lib { inherit pkgs; };
+
+  contract =
+    { name, ... }:
+    {
+      options.shell.packages = lib.mkOption {
+        type = lib.types.listOf lib.types.package;
+        default = [ ];
+        description = "Packages the layer adds to the stack's dev shell.";
+      };
+
+      config = {
+        _module.args = { inherit rust; };
+        # One control socket per stack; the default TCP port 8080 collides between stacks.
+        cli.options.unix-socket = lib.mkDefault "/tmp/superliminal-${name}.sock";
+      };
+    };
+in
+{ name, layers }:
+
+let
+  command = "${name}-stack";
+  inherit
+    (pc.evalModules {
+      name = command;
+      modules = [ contract ] ++ layers;
+    })
+    config
+    ;
+  package = config.outputs.package;
+  say = line: "echo ${lib.escapeShellArg line}";
+  describe =
+    proc: settings:
+    say "   ${proc}${lib.optionalString (settings.description != null) " — ${settings.description}"}";
+in
+{
+  inherit package;
+
+  shell = pkgs.mkShell {
+    inherit name;
+    packages = [ package ] ++ config.shell.packages ++ shared.packages;
+
+    shellHook = ''
+      ${shared.shellHook}
+      ${say "🧱 ${name} stack — '${command}' starts it, '${command} down' stops it"}
+      ${lib.concatStringsSep "\n" (lib.mapAttrsToList describe config.settings.processes)}
+      echo ""
+    '';
+  };
+}
