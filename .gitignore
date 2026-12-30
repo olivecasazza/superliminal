@@ -9,5 +9,9 @@ result-*
 # Node
 node_modules/
 
+# Checkouts cloned by the apfelstrudel and strudel-tui setup processes
+/apfelstrudel/
+/strudel-tui/
+
 # OS
 .DS_Store

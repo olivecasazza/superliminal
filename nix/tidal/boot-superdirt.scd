@@ -1,6 +1,6 @@
 // nix/tidal/boot-superdirt.scd
 // Auto-boot SuperDirt with enough memory for live coding.
-// Samples should already be downloaded via the shell hook (git clone).
+// tidal-setup downloads the samples before this runs.
 (
 s.options.memSize = 65536;  // 64MB RT memory (default 8MB is too small)
 s.options.numBuffers = 1024 * 256;

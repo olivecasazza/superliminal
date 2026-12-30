@@ -21,6 +21,19 @@ let
         description = "Packages the layer adds to the stack's dev shell.";
       };
 
+      options.llm = {
+        url = lib.mkOption {
+          type = lib.types.str;
+          default = "http://127.0.0.1:8100/v1";
+          description = "Base URL of the OpenAI-compatible endpoint agent layers talk to.";
+        };
+        model = lib.mkOption {
+          type = lib.types.str;
+          default = "qwen4-35b-a3b";
+          description = "Model agent layers request from llm.url.";
+        };
+      };
+
       config = {
         _module.args = { inherit rust; };
         # One control socket per stack; the default TCP port 8080 collides between stacks.

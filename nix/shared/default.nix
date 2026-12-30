@@ -3,34 +3,33 @@
 { pkgs }:
 
 let
-  supercolliderMac = import ./supercollider-mac.nix { inherit pkgs; };
-  pulsarMac = import ./pulsar-mac.nix { system = pkgs.stdenv.hostPlatform.system; };
+  # nixpkgs builds SuperCollider on Linux only; macOS takes the upstream release binary.
+  supercollider =
+    if pkgs.stdenv.isDarwin then
+      import ./supercollider-mac.nix { inherit pkgs; }
+    else
+      pkgs.supercollider-with-sc3-plugins;
+
+  # Pulsar editor (official TidalCycles editor with inline highlighting), macOS only.
+  pulsar =
+    if pkgs.stdenv.isDarwin then
+      import ./pulsar-mac.nix { system = pkgs.stdenv.hostPlatform.system; }
+    else
+      null;
 in
 {
+  inherit supercollider pulsar;
   # Common packages available to all environments
   packages = with pkgs; [
     # Utilities
     git
     curl
     wget
+    supercollider
   ] ++ pkgs.lib.optionals pkgs.stdenv.isLinux [
-    # Audio infrastructure (Linux — nixpkgs has full SC support)
-    supercollider-with-sc3-plugins
     jack2
     qjackctl
-  ] ++ pkgs.lib.optionals pkgs.stdenv.isDarwin [
-    # Audio infrastructure (macOS — fetched from GitHub releases)
-    supercolliderMac
-    # Pulsar editor (official TidalCycles editor with inline highlighting)
-    pulsarMac
-  ];
-
-  # Local OpenAI-compatible endpoint for the agent-chat shells; each shell's
-  # own environment variables override it.
-  llm = {
-    url = "http://127.0.0.1:8100/v1";
-    model = "qwen4-35b-a3b";
-  };
+  ] ++ pkgs.lib.optional (pulsar != null) pulsar;
 
   # Shared shell hook fragments
   shellHook = ''

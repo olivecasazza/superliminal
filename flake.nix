@@ -65,39 +65,38 @@
             ;
         };
 
-        # Process-compose layers stacked into a command and a dev shell.
-        stacks = {
-          strudel = mkStack {
-            name = "strudel";
-            layers = [
-              ./nix/strudel/layer.nix
-              strudel-cave.processComposeModules.default
-            ];
-          };
-        };
-
-        # Import per-environment dev shells
-        sardineShell = import ./nix/sardine { inherit pkgs shared; };
-        tidalShell = import ./nix/tidal { inherit pkgs shared; };
-        hydraShell = import ./nix/hydra { inherit pkgs shared; };
-        apfelstrudelShell = import ./nix/apfelstrudel { inherit pkgs shared; };
-        strudelTuiShell = import ./nix/strudel-tui { inherit pkgs shared; };
+        # Stack name -> process-compose layers; each yields devShells.<name>
+        # and packages.<name>-stack.
+        stacks =
+          pkgs.lib.mapAttrs
+            (
+              name: layers:
+              mkStack {
+                inherit name layers;
+              }
+            )
+            {
+              strudel = [
+                ./nix/strudel/layer.nix
+                strudel-cave.processComposeModules.default
+              ];
+              tidal = [ ./nix/tidal/layer.nix ];
+              sardine = [ ./nix/sardine/layer.nix ];
+              hydra = [ ./nix/hydra/layer.nix ];
+              apfelstrudel = [ ./nix/apfelstrudel/layer.nix ];
+              strudel-tui = [ ./nix/strudel-tui/layer.nix ];
+            };
       in
       {
-        devShells = {
-          strudel = stacks.strudel.shell;
-          sardine = sardineShell;
-          tidal = tidalShell;
-          hydra = hydraShell;
-          apfelstrudel = apfelstrudelShell;
-          strudel-tui = strudelTuiShell;
+        devShells = pkgs.lib.mapAttrs (_: stack: stack.shell) stacks // {
           default = stacks.strudel.shell;
         };
-        packages = {
-          strudel-stack = stacks.strudel.package;
-          strudel-cave = strudelCave;
-          pulsar = import ./nix/shared/pulsar-mac.nix { system = pkgs.stdenv.hostPlatform.system; };
-        };
+        packages =
+          pkgs.lib.mapAttrs' (name: stack: pkgs.lib.nameValuePair "${name}-stack" stack.package) stacks
+          // {
+            strudel-cave = strudelCave;
+            pulsar = import ./nix/shared/pulsar-mac.nix { system = pkgs.stdenv.hostPlatform.system; };
+          };
       }
     );
 }

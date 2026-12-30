@@ -1,6 +1,6 @@
 // nix/tidal/install-superdirt.scd
 // One-time install script for SuperDirt quarks.
-// Run automatically by the tidal shell if SuperDirt is not found.
+// Run by tidal-setup when SuperDirt is not found.
 (
 Quarks.install("SuperDirt");
 Quarks.install("Vowel");

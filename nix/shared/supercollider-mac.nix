@@ -43,10 +43,10 @@ SCLANG_CONF="$HOME/.config/SuperCollider/sclang_conf.yaml"
 SCLANG_CONF_DIR="$(dirname "$SCLANG_CONF")"
 TEMPLATE="__OUT__/share/supercollider/sclang_conf_template.yaml"
 
-# Copy template to writable location if it doesn't exist
-if [ ! -f "$SCLANG_CONF" ]; then
+# Quarks.install writes to this file; a plain cp keeps the store's read-only mode.
+if [ ! -w "$SCLANG_CONF" ]; then
     mkdir -p "$SCLANG_CONF_DIR"
-    cp "$TEMPLATE" "$SCLANG_CONF"
+    install -m 644 "$TEMPLATE" "$SCLANG_CONF"
 fi
 
 exec __OUT__/Applications/SuperCollider.app/Contents/MacOS/sclang -l "$SCLANG_CONF" "$@"

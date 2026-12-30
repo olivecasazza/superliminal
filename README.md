@@ -8,16 +8,17 @@ Nix-managed live coding environment. macOS ARM64.
 nix develop .#<name>
 ```
 
-| Name | Stack | Auto-starts |
-|:--|:--|:--|
-| `strudel` | Node 22, pnpm | — (run `strudel-stack`) |
-| `sardine` | pyenv → Python 3.11 | pyenv install |
-| `tidal` | GHC 9.10, Tidal 1.10, Pulsar | sclang → SuperDirt → ghci |
-| `hydra` | Node 22, npm | clone + npm install |
-| `apfelstrudel` | Bun, make | clone + bun install |
-| `strudel-tui` | Bun | clone + bun install |
+| Name | Tools |
+|:--|:--|
+| `strudel` | Node 22, pnpm |
+| `sardine` | Python 3.11, `sardine` |
+| `tidal` | GHC with Tidal, `tidal-repl`, Pulsar |
+| `hydra` | Node 22, npm |
+| `apfelstrudel` | Bun, make |
+| `strudel-tui` | Bun, `strudel-tui` |
 
-Default shell: `strudel`. Activate with `direnv allow`.
+Entering a shell starts nothing; run its `<name>-stack` command. Default shell: `strudel`.
+Activate with `direnv allow`.
 
 ## Stacks
 
@@ -27,6 +28,11 @@ command and every layer's tools on `PATH`.
 | Stack | Layers | Processes |
 |:--|:--|:--|
 | `strudel` | `nix/strudel/layer.nix`, `strudel-cave` | `strudel-setup`, `strudel` (localhost:4321), `strudel-cave` (localhost:4173) |
+| `tidal` | `nix/tidal/layer.nix` | `tidal-setup`, `superdirt` (UDP 57120), `tidal` (interactive) |
+| `sardine` | `nix/sardine/layer.nix` | `sardine-setup`, `sardine-idle`, `sardine` (interactive) |
+| `hydra` | `nix/hydra/layer.nix` | `hydra-setup`, `hydra` (localhost:5173) |
+| `apfelstrudel` | `nix/apfelstrudel/layer.nix` | `apfelstrudel-setup`, `apfelstrudel` (localhost:3000) |
+| `strudel-tui` | `nix/strudel-tui/layer.nix` | `strudel-tui-setup`, `strudel-tui-idle`, `strudel-tui` (interactive) |
 
 ```
 strudel-stack                 # inside `nix develop .#strudel`: start, with a process dashboard
@@ -35,14 +41,17 @@ strudel-stack down            # stop it from another terminal
 strudel-stack process list -o wide    # states and readiness
 ```
 
-`STRUDEL_DIR` moves the Strudel checkout (default `./strudel`). To add a component or a
+Start an interactive process with F7 in the dashboard, or run its command in the dev shell.
+
+`STRUDEL_DIR` moves the Strudel checkout (default `./strudel`); `SARDINE_DIR`, `HYDRA_DIR`,
+`APFELSTRUDEL_DIR` and `STRUDEL_TUI_DIR` do the same for theirs. To add a component or a
 stack, follow [AGENTS.md](AGENTS.md).
 
 ## Tidal
 
-Shell auto-boots SuperDirt (port 57120) and drops into ghci.
-
 ```
+tidal-stack       # installs and boots SuperDirt (port 57120)
+tidal-repl        # ghci with Tidal, in another terminal
 pulsar .          # open editor (tidalcycles package pre-installed)
 d1 $ s "bd hh"    # in ghci or .tidal file
 hush              # silence
@@ -52,20 +61,18 @@ hush              # silence
 
 ## Hydra
 
-Shell drops into `hydra/` directory.
-
 ```
-npm run dev       # vite → localhost:5173
+hydra-stack       # editor → localhost:5173
 ```
 
 ## Agent chat
 
 `apfelstrudel` and `strudel-tui` pair Strudel with an agent chat. Both default to the
-local OpenAI-compatible endpoint set in `nix/shared` (`llm`).
+local OpenAI-compatible endpoint set in `nix/compose` (`llm`).
 
 ```
-make dev                               # apfelstrudel → localhost:3000
-bun start --model $STRUDEL_TUI_MODEL   # strudel-tui
+apfelstrudel-stack    # editor and chat → localhost:3000
+strudel-tui           # terminal UI, in the strudel-tui shell
 ```
 
 Override with `APFELSTRUDEL_LMSTUDIO_HOST` / `APFELSTRUDEL_MODEL`, or
@@ -91,12 +98,11 @@ s("bd*2, ~ cp").cave(c)
 
 ## Sardine
 
-Shell installs Python 3.11 via pyenv on first entry.
+```
+sardine           # in the sardine shell; the first run creates .venvs/sardine
+```
 
-```
-cd sardine && pip install -e .
-sardine
-```
+`SARDINE_VENV` moves the virtual environment.
 
 ## Structure
 
@@ -104,20 +110,20 @@ sardine
 ├── flake.nix
 ├── AGENTS.md              # layer, plugin and Rust build rules
 ├── nix/
-│   ├── compose/           # mkStack: layers → command + dev shell
+│   ├── compose/           # mkStack: layers → command + dev shell; llm endpoint
 │   ├── shared/            # SuperCollider, Pulsar (pinned nixpkgs)
 │   ├── strudel/           # layer.nix
-│   ├── sardine/
-│   ├── tidal/             # boot-superdirt.scd, install-superdirt.scd
-│   ├── hydra/
-│   ├── apfelstrudel/
-│   └── strudel-tui/
+│   ├── sardine/           # layer.nix
+│   ├── tidal/             # layer.nix, boot-superdirt.scd, install-superdirt.scd
+│   ├── hydra/             # layer.nix
+│   ├── apfelstrudel/      # layer.nix
+│   └── strudel-tui/       # layer.nix
 ├── tidal/                 # scratch files
 ├── strudel/               # submodule
 ├── sardine/               # submodule
 ├── hydra/                 # submodule
-├── apfelstrudel/          # cloned by its shell
-└── strudel-tui/           # cloned by its shell
+├── apfelstrudel/          # cloned by apfelstrudel-setup, ignored
+└── strudel-tui/           # cloned by strudel-tui-setup, ignored
 ```
 
 ## Notes
