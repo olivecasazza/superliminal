@@ -13,6 +13,9 @@ result-*
 # Node
 node_modules/
 
+# Music agent config, patterns and exports
+/.music-agent/
+
 # Checkouts cloned by the apfelstrudel and strudel-tui setup processes
 /apfelstrudel/
 /strudel-tui/

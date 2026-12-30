@@ -16,6 +16,21 @@
     flake-utils.url = "github:numtide/flake-utils";
     process-compose-flake.url = "github:Platonic-Systems/process-compose-flake";
     crane.url = "github:ipetkov/crane";
+    pyproject-nix = {
+      url = "github:pyproject-nix/pyproject.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    uv2nix = {
+      url = "github:pyproject-nix/uv2nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.pyproject-nix.follows = "pyproject-nix";
+    };
+    pyproject-build-systems = {
+      url = "github:pyproject-nix/build-system-pkgs";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.pyproject-nix.follows = "pyproject-nix";
+      inputs.uv2nix.follows = "uv2nix";
+    };
     strudel-cave = {
       url = "github:ocasazza/strudel-cave";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -29,6 +44,9 @@
       flake-utils,
       process-compose-flake,
       crane,
+      pyproject-nix,
+      uv2nix,
+      pyproject-build-systems,
       strudel-cave,
     }:
     flake-utils.lib.eachDefaultSystem (
@@ -56,11 +74,15 @@
           ];
         };
 
+        # What a layer needs to build a Python project from its uv.lock.
+        python = { inherit pyproject-nix uv2nix pyproject-build-systems; };
+
         mkStack = import ./nix/compose {
           inherit
             pkgs
             shared
             rust
+            python
             process-compose-flake
             ;
         };
@@ -78,6 +100,7 @@
             {
               strudel = [
                 ./nix/strudel/layer.nix
+                ./nix/music-agent/layer.nix
                 strudel-cave.processComposeModules.default
               ];
               tidal = [ ./nix/tidal/layer.nix ];

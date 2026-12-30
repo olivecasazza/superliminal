@@ -27,7 +27,7 @@ command and every layer's tools on `PATH`.
 
 | Stack | Layers | Processes |
 |:--|:--|:--|
-| `strudel` | `nix/strudel/layer.nix`, `strudel-cave` | `strudel-setup`, `strudel` (localhost:4321), `strudel-cave` (localhost:4173) |
+| `strudel` | `nix/strudel/layer.nix`, `nix/music-agent/layer.nix`, `strudel-cave` | `strudel-setup`, `strudel` (localhost:4321), `music-agent` (localhost:4330), `strudel-cave` (localhost:4173) |
 | `tidal` | `nix/tidal/layer.nix` | `tidal-setup`, `superdirt` (UDP 57120), `tidal` (interactive) |
 | `sardine` | `nix/sardine/layer.nix` | `sardine-setup`, `sardine-idle`, `sardine` (interactive) |
 | `hydra` | `nix/hydra/layer.nix` | `hydra-setup`, `hydra` (localhost:5173) |
@@ -78,6 +78,13 @@ strudel-tui           # terminal UI, in the strudel-tui shell
 Override with `APFELSTRUDEL_LMSTUDIO_HOST` / `APFELSTRUDEL_MODEL`, or
 `OPENAI_BASE_URL` / `STRUDEL_TUI_MODEL`.
 
+## Music agent
+
+The `strudel` stack runs an [A2A](https://a2a-protocol.org) agent on localhost:4330. It edits
+and plays patterns in its own browser window through a Strudel MCP server, using the same
+`llm` endpoint. Its patterns and exports go to `.music-agent/` (`MUSIC_AGENT_DIR` moves it).
+Override the endpoint with `MUSIC_AGENT_LLM_URL` and `MUSIC_AGENT_MODEL`.
+
 ## Cave reverb
 
 The cave plugin (procedural 2D caves with a ray-traced reverb for Strudel) comes from
@@ -113,6 +120,7 @@ sardine           # in the sardine shell; the first run creates .venvs/sardine
 │   ├── compose/           # mkStack: layers → command + dev shell; llm endpoint
 │   ├── shared/            # SuperCollider, Pulsar (pinned nixpkgs)
 │   ├── strudel/           # layer.nix
+│   ├── music-agent/       # layer.nix, package.nix (uv2nix, npm)
 │   ├── sardine/           # layer.nix
 │   ├── tidal/             # layer.nix, boot-superdirt.scd, install-superdirt.scd
 │   ├── hydra/             # layer.nix

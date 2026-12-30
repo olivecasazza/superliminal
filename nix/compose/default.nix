@@ -5,6 +5,7 @@
   pkgs,
   shared,
   rust,
+  python,
   process-compose-flake,
 }:
 
@@ -35,7 +36,7 @@ let
       };
 
       config = {
-        _module.args = { inherit rust; };
+        _module.args = { inherit rust python; };
         # One control socket per stack; the default TCP port 8080 collides between stacks.
         cli.options.unix-socket = lib.mkDefault "/tmp/superliminal-${name}.sock";
       };

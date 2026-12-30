@@ -14,7 +14,8 @@ process-compose layers stacked into dev shells. Usage: [README.md](README.md).
   a process from a `shellHook`, with `&`, or behind a `trap`.
 - A layer sets only `settings.processes.*`, `shell.packages`, and options
   under its own name (`options.<component>.*`).
-- Module arguments: `pkgs` (the stack's nixpkgs), `rust`, `lib`, `config`.
+- Module arguments: `pkgs` (the stack's nixpkgs), `rust`, `python`, `lib`,
+  `config`.
 - Build every package from the `pkgs` argument:
   `pkgs.callPackage ./package.nix { }`. Never import nixpkgs or read
   `self.packages.<system>` in a layer; either builds a second closure.
@@ -63,6 +64,16 @@ process-compose layers stacked into dev shells. Usage: [README.md](README.md).
 - A Rust layer adds `rust.toolchain` to `shell.packages`.
 - Uncommitted Rust is built with `cargo` or `rcargo` in the stack's shell,
   not with `nix build`.
+
+## Python and Node
+
+- A Python component has a `pyproject.toml` and `uv.lock`, built with the
+  `python` argument (uv2nix). Refresh the lock with
+  `nix run --inputs-from . nixpkgs#uv -- lock --project <dir>`.
+- A Node component in this repository is `buildNpmPackage` with
+  `importNpmLock`. Browsers come from `pkgs.playwright-driver`.
+- A process never runs `uv`, `pip` or `npx` on this repository's own code.
+- Reference component: `nix/music-agent`.
 
 ## Checks
 

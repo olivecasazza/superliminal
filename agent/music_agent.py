@@ -1,10 +1,6 @@
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["a2a-sdk[http-server]==1.4.1", "mcp==2.4.1", "openai", "uvicorn"]
-# ///
 """A2A music-development agent: a chat model driving Strudel through its MCP server.
 
-Run: uv run agent/music_agent.py   (needs `npm install` in agent/ and the Strudel dev server)
+Packaged and configured by nix/music-agent; runs in the strudel stack.
 """
 
 import asyncio
@@ -12,7 +8,6 @@ import contextlib
 import json
 import os
 import sys
-from pathlib import Path
 
 import uvicorn
 from a2a.server.agent_execution import AgentExecutor, RequestContext
@@ -27,11 +22,10 @@ from mcp.client.stdio import stdio_client
 from openai import AsyncOpenAI
 from starlette.applications import Starlette
 
-HERE = Path(__file__).resolve().parent
 HOST = os.environ.get("MUSIC_AGENT_HOST", "127.0.0.1")
-PORT = int(os.environ.get("MUSIC_AGENT_PORT", "9100"))
-LLM_URL = os.environ.get("MUSIC_AGENT_LLM_URL", "http://127.0.0.1:8100/v1")
-LLM_MODEL = os.environ.get("MUSIC_AGENT_MODEL", "qwen4-35b-a3b")
+PORT = int(os.environ["MUSIC_AGENT_PORT"])
+LLM_URL = os.environ["MUSIC_AGENT_LLM_URL"]
+LLM_MODEL = os.environ["MUSIC_AGENT_MODEL"]
 MAX_STEPS = 12
 MAX_RESULT_CHARS = 4000
 # Excluded: needs a Gemini key (ai_assist) or returns large base64 blobs.
@@ -108,11 +102,7 @@ class MusicExecutor(AgentExecutor):
 
 
 def build_app() -> Starlette:
-    server = StdioServerParameters(
-        command="node",
-        args=[str(HERE / "node_modules/@williamzujkowski/live-coding-music-mcp/dist/index.js")],
-        cwd=str(HERE),
-    )
+    server = StdioServerParameters(command="strudel-mcp")
     card = AgentCard(
         name="strudel-music-agent",
         description="Conversational partner for developing music with Strudel live coding.",
@@ -153,5 +143,5 @@ def build_app() -> Starlette:
     return Starlette(routes=create_agent_card_routes(card), lifespan=lifespan)
 
 
-if __name__ == "__main__":
+def main() -> None:
     uvicorn.run(build_app(), host=HOST, port=PORT, log_level="info")
