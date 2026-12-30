@@ -3,6 +3,10 @@ result
 result-*
 .direnv/
 
+# Local configuration sourced by .envrc
+/secrets/
+.env.local
+
 # Python venvs
 .venvs/
 

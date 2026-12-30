@@ -22,6 +22,7 @@ in
   # Common packages available to all environments
   packages = with pkgs; [
     # Utilities
+    claude-code
     git
     curl
     wget
