@@ -1,0 +1,8 @@
+{
+  "headless": false,
+  "strudel_url": "http://127.0.0.1:4321/",
+  "patterns_dir": "./patterns",
+  "exports_dir": "./exports",
+  "viewport": null,
+  "block_resources": ["media"]
+}

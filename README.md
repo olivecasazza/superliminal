@@ -118,6 +118,7 @@ sardine           # in the sardine shell; the first run creates .venvs/sardine
 │   ├── hydra/             # layer.nix
 │   ├── apfelstrudel/      # layer.nix
 │   └── strudel-tui/       # layer.nix
+├── agent/                 # A2A music agent driving the Strudel REPL over MCP
 ├── tidal/                 # scratch files
 ├── strudel/               # submodule
 ├── sardine/               # submodule

@@ -1,0 +1,8 @@
+{
+  "name": "superliminal-music-agent",
+  "private": true,
+  "description": "Strudel MCP server used by the music A2A agent",
+  "dependencies": {
+    "@williamzujkowski/live-coding-music-mcp": "4.1.1"
+  }
+}
