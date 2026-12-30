@@ -1,3 +1,9 @@
 [submodule "sardine"]
 	path = sardine
 	url = https://github.com/Bubobubobubobubo/sardine.git
+[submodule "hydra"]
+	path = hydra
+	url = https://github.com/hydra-synth/hydra.git
+[submodule "strudel"]
+	path = strudel
+	url = https://codeberg.org/uzu/strudel.git
