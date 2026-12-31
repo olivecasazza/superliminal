@@ -4,6 +4,11 @@ A BB plugin for making [Strudel](https://strudel.cc) music together with an
 agent. You talk or type in a thread; the agent proposes small changes to the
 running pattern; you hear each one before deciding to keep it.
 
+<video src="https://github.com/olivecasazza/superliminal/raw/demo-assets/strudel-jam-demo.mp4" controls muted width="720"></video>
+
+[Demo video](https://github.com/olivecasazza/superliminal/raw/demo-assets/strudel-jam-demo.mp4),
+recorded by CI on every change to this plugin.
+
 ## Use
 
 1. `bb plugin install .` from this directory.
@@ -45,7 +50,8 @@ samples from the `tidalcycles/dirt-samples` GitHub repository.
 `nix run .#strudel-jam-demo -- demo.mp4`, from the repository root, records a 1-minute
 demo with sound: the real panel and backend run in headless Chromium while a scripted
 agent calls the real tools. It needs network access (npm, unpkg, GitHub samples). The
-`strudel-jam-demo` workflow runs it and uploads the video.
+`strudel-jam-demo` workflow runs it on every change to the plugin and publishes
+the video to the `demo-assets` branch.
 
 ## Develop
 
