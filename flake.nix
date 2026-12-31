@@ -62,6 +62,8 @@
 
         strudelCave = strudel-cave.packages.${system}.default;
 
+        strudelJamDemo = import ./nix/strudel-jam-demo/package.nix { inherit pkgs; };
+
         # The one toolchain and crane every layer builds Rust with.
         rust = {
           craneLib = crane.mkLib pkgs;
@@ -118,8 +120,13 @@
           pkgs.lib.mapAttrs' (name: stack: pkgs.lib.nameValuePair "${name}-stack" stack.package) stacks
           // {
             strudel-cave = strudelCave;
+            strudel-jam-demo = strudelJamDemo;
             pulsar = import ./nix/shared/pulsar-mac.nix { system = pkgs.stdenv.hostPlatform.system; };
           };
+        apps.strudel-jam-demo = {
+          type = "app";
+          program = pkgs.lib.getExe strudelJamDemo;
+        };
       }
     );
 }

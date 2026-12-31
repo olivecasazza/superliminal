@@ -40,6 +40,13 @@ Any MCP client on this machine can join the session at
 Starting audio loads `@strudel/web` 1.2.5 from unpkg (pinned by hash) and
 samples from the `tidalcycles/dirt-samples` GitHub repository.
 
+## Demo video
+
+`nix run .#strudel-jam-demo -- demo.mp4`, from the repository root, records a 1-minute
+demo with sound: the real panel and backend run in headless Chromium while a scripted
+agent calls the real tools. It needs network access (npm, unpkg, GitHub samples). The
+`strudel-jam-demo` workflow runs it and uploads the video.
+
 ## Develop
 
 `npm test`, `npx tsc --noEmit`, `bb plugin build`, then

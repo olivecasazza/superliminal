@@ -1,0 +1,24 @@
+name: strudel-jam-demo
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - bb-plugin-strudel-jam/**
+      - nix/strudel-jam-demo/**
+      - .github/workflows/strudel-jam-demo.yml
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: experimental-features = nix-command flakes
+      - run: nix run .#strudel-jam-demo -- "$PWD/strudel-jam-demo.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strudel-jam-demo
+          path: strudel-jam-demo.mp4
+          if-no-files-found: error
